@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>COSMOS STUDIO — Interactive 3D Planet &amp; Galaxy Explorer</title>
+  <meta name="description" content="Create, customise and explore 3D planets, stars, moons, galaxies and nebulae in your browser." />
+  <meta name="theme-color" content="#03050d" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div id="viewport" aria-label="3D viewport"></div>
+
+  <header class="topbar glass">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <h1>COSMOS STUDIO</h1>
+        <p>Interactive 3D Planet &amp; Galaxy Explorer</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-left" class="btn icon mobile-only" type="button" title="Objects panel">☰</button>
+      <button id="btn-play" class="btn" type="button" title="Play / pause (Space)">❚❚ <span>Pause</span></button>
+      <button id="btn-reset-cam" class="btn" type="button" title="Reset camera (R)">⟲ <span>Camera</span></button>
+      <button id="btn-right" class="btn icon mobile-only" type="button" title="Inspector panel">⚙</button>
+    </div>
+  </header>
+
+  <!-- B. Object panel -->
+  <aside id="left-panel" class="panel glass" aria-label="Objects">
+    <div class="panel-scroll">
+      <section class="block">
+        <h3>Add object</h3>
+        <div id="add-grid" class="add-grid"></div>
+      </section>
+      <section class="block">
+        <h3>Hierarchy</h3>
+        <div id="hierarchy" class="tree"></div>
+        <div class="btn-row">
+          <button id="btn-duplicate" class="btn" type="button" title="Duplicate selected">Duplicate</button>
+          <button id="btn-reset-obj" class="btn" type="button" title="Reset selected to defaults">Reset</button>
+          <button id="btn-delete" class="btn danger" type="button" title="Delete selected (Del)">Delete</button>
+        </div>
+      </section>
+      <section class="block">
+        <h3>Configurations</h3>
+        <div class="save-row">
+          <input id="save-name" type="text" maxlength="40" placeholder="Configuration name" />
+          <button id="save-btn" class="btn primary" type="button">Save</button>
+        </div>
+        <div id="config-list" class="config-list"></div>
+        <div class="btn-row">
+          <button id="btn-new-scene" class="btn ghost" type="button">Default scene</button>
+          <button id="btn-clear-scene" class="btn ghost" type="button">Empty scene</button>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- C–F. Inspector: Object / Material / Environment / Animation / Camera -->
+  <aside id="right-panel" class="panel glass" aria-label="Inspector">
+    <nav id="tabs" class="tabs">
+      <button type="button" data-tab="object" class="active">Object</button>
+      <button type="button" data-tab="material">Material</button>
+      <button type="button" data-tab="environment">Environment</button>
+      <button type="button" data-tab="animation">Animation</button>
+      <button type="button" data-tab="camera">Camera</button>
+    </nav>
+    <div id="tab-body" class="panel-scroll"></div>
+  </aside>
+
+  <div class="hint glass">Drag: orbit · Right/Shift-drag: pan · Scroll: zoom · Click: select · Drag selected: move · Double-click: focus</div>
+  <div id="toast" class="toast glass" role="status" aria-live="polite"></div>
+
+  <div id="loader" class="loader"><div class="spinner"></div><p>Initialising the cosmos…</p></div>
+  <div id="fatal" class="fatal glass" hidden><h2>Unable to start</h2><p></p></div>
+
+  <!-- Three.js is the only external dependency (ES module from the CDN). Application
+       scripts are plain scripts, so index.html also works when opened from disk. -->
+  <script type="module">
+    import * as THREE from 'three';
+    window.THREE = THREE;
+    const files = ['materials', 'scene', 'camera', 'lighting', 'objects', 'animations', 'storage', 'controls', 'main'];
+    try {
+      for (const f of files) {
+        await new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = `js/${f}.js`;
+          s.onload = resolve;
+          s.onerror = () => reject(new Error(`Could not load js/${f}.js`));
+          document.body.appendChild(s);
+        });
+      }
+      window.Cosmos.start();
+    } catch (err) {
+      console.error(err);
+      const box = document.getElementById('fatal');
+      box.querySelector('p').textContent = err.message;
+      box.hidden = false;
+      document.body.classList.add('ready');
+    }
+  </script>
+  <script>
+    // If the Three.js CDN cannot be reached, the module above never runs.
+    setTimeout(function () {
+      if (!window.THREE) {
+        var f = document.getElementById('fatal');
+        f.querySelector('p').textContent = 'Three.js could not be loaded from the CDN. Check your internet connection and reload.';
+        f.hidden = false;
+        document.body.classList.add('ready');
+      }
+    }, 12000);
+  </script>
+</body>
+</html>
